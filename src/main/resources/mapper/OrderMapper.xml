@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.body.food_ordering.mvc.mapper.OrderMapper">
+    <!--OrderResponseDB-->
+    <sql id="order_base">
+        SELECT o.order_id, r.rider_id, ru.user_name,o.order_sum_price,o.rider_service_fee,o.create_time,o.delivered_time,o.complete_time,o.deliver_address,o.status
+        FROM orders o
+        LEFT JOIN rider r ON o.rider_id = r.rider_id
+        LEFT JOIN user ru ON r.user_id = ru.user_id
+    </sql>
+
+    <!--OrderItemsDB-->
+    <sql id="goodsList">
+        SELECT g.goods_name,og.goods_price,og.goods_quantity,s.store_name,og.order_id
+        FROM order_goods og
+        LEFT JOIN goods g ON og.goods_id = g.goods_id
+        LEFT JOIN store s ON g.store_id = s.store_id
+        LEFT JOIN orders o ON o.order_id = og.order_id
+    </sql>
+
+    <!--customer-->
+    <select id="customerGetOrderMsg" resultType="com.body.food_ordering.database.order.db.OrderResponseDB">
+        <include refid="order_base"/>
+        LEFT JOIN user cu ON cu.user_email = o.customer_email
+        WHERE cu.user_email = #{email}
+        <if test="activeOnly != null and activeOnly">
+            AND o.status NOT IN (6, 7, 8)
+        </if>
+    </select>
+
+    <select id="customerGetGoods" resultType="com.body.food_ordering.database.order.db.OrderItemsResponseDB">
+        <include refid="goodsList"/>
+        LEFT JOIN user cu ON cu.user_email = o.customer_email
+        WHERE o.customer_email = #{email}
+        <if test="activeOnly != null and activeOnly">
+            AND o.status NOT IN (6, 7, 8)
+        </if>
+    </select>
+
+    <!--merchant-->
+    <select id="merchantGetOrderMsg" resultType="com.body.food_ordering.database.order.db.OrderResponseDB">
+        <include refid="order_base"/>
+        LEFT JOIN store s ON s.store_id = o.store_id
+        WHERE s.store_id = #{storeId}
+    </select>
+    <select id="merchantGetGoods" resultType="com.body.food_ordering.database.order.db.OrderItemsResponseDB">
+        <include refid="goodsList"/>
+        WHERE s.store_id = #{storeId}
+    </select>
+
+    <!--rider-->
+    <select id="riderGetOrderMsg" resultType="com.body.food_ordering.database.order.db.OrderResponseDB">
+        <include refid="order_base"/>
+        WHERE o.rider_id = #{riderId}
+    </select>
+
+    <select id="riderGetGoods" resultType="com.body.food_ordering.database.order.db.OrderItemsResponseDB">
+        <include refid="goodsList"/>
+        WHERE o.rider_id = #{riderId}
+    </select>
+
+    <select id="riderPickOrderMsg" resultType="com.body.food_ordering.database.order.db.OrderResponseDB">
+        <include refid="order_base"/>
+        WHERE o.rider_id IS NULL AND o.status = #{status}
+    </select>
+
+    <select id="riderPickGoods" resultType="com.body.food_ordering.database.order.db.OrderItemsResponseDB">
+        <include refid="goodsList"/>
+        WHERE o.rider_id IS NULL AND o.status = #{status}
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+
+spring:
+  config:
+    import: optional:classpath:application-local.yaml
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/food_ordering?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.body.food_ordering: INFO
+
+filter:
+  secret-key: ${JWT_SECRET_KEY:change-me-to-a-long-random-secret-key}
+  expire-time: ${JWT_EXPIRE_TIME:3600000}
+
+order:
+  platform-commission-rate: 0.1
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/OrderMapper.xml
